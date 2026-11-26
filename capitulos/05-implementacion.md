@@ -489,6 +489,70 @@ La línea `Kafka message quarantined` de Budget corresponde al mensaje inválido
 
 Las nueve imágenes de estos tres apartados son capturas de una ventana nativa **CMD (cmd.exe)** en el equipo de desarrollo. Se guardaron la [metodología y el índice de evidencias](../evidencias/sprint-3/docker/README.md), las transcripciones del búfer de consola y los metadatos de captura. Las imágenes no se generaron con IA ni se reconstruyeron en una página web.
 
+# 5.3.3.7 Team Collaboration Insights
+
+La evidencia disponible del Sprint 2 identifica una rama feature/sprint2-microservices, commits de implementación, pruebas y Docker, y un PR de integración hacia develop. El informe señala que la participación técnica visible en ese historial corresponde principalmente a Renzo Revilla y advierte que no existen revisiones por otros integrantes acreditadas en esos PR. En consecuencia, no se deben atribuir retrospectivamente commits, revisiones o reuniones no registradas.
+
+| Rol sugerido Sprint 3 | Responsabilidad | Evidencia verificable |
+|---|---|---|
+| Rodrigo Oblitas — Product/Acceptance | Refinar criterios de aceptación, validar casos de uso, revisar resultados de aceptación y coordinar la demostración. | Historias y criterios aprobados, comentarios/PR o acta de review. |
+| Renzo Revilla — Backend/Integration | Implementar API, adaptadores, normalización y publicación de eventos. | Commits asociados, PR, pruebas y logs. |
+| Joan Aguirre — Data/Persistence & QA | Diseñar persistencia, constraints, migraciones y pruebas de integridad/idempotencia. | Migraciones, tests PostgreSQL, reporte CI. |
+| Equipo — Integration & Review | Revisar contratos, ejecutar regresión, verificar despliegue y actualizar documentación. | Aprobaciones de PR, checklist de release y demo. |
+
+## Métricas de colaboración sugeridas
+
+- Lead time por tarjeta: fecha de inicio a fecha de Done.
+- Throughput: tarjetas aceptadas durante el sprint.
+- PR cycle time: apertura hasta merge.
+- Defectos reabiertos y defectos escapados a integración.
+- Participación verificable: commits, PR, revisiones y tareas aceptadas por integrante.
+
+# 5.3.3.8 Kanban Board
+
+Se propone gestionar Sprint 3 en Trello, manteniendo las cuatro columnas utilizadas en Sprint 2: To Do, In Progress, To Review y Done. Las tarjetas deben incluir historia vinculada, responsable, estimación, criterios de aceptación, enlaces a PR y pruebas.
+
+**LINK DE TRELLO:**
+
+https://trello.com/invite/b/69168a3c98e32ca3a6f25bd1/ATTI9faca93d09ba132e4a3666a2922865355F405C9C/sprint-3-sendify
+
+Política de flujo: una tarjeta solo pasa a To Review cuando existe código versionado y pruebas ejecutables; solo pasa a Done después de revisión, criterios de aceptación aprobados y CI verde. Las tareas bloqueadas deben etiquetarse con causa y responsable de desbloqueo. Definir WIP máximo de 2 tarjetas por persona para evitar multitarea excesiva.
+
+## Definición de Done (DoD)
+
+- Código integrado en develop mediante Pull Request y revisión registrada.
+- Pruebas unitarias e integración aprobadas; BDD y regresión ejecutadas.
+- Contrato OpenAPI y README actualizados.
+- Logs y errores no exponen secretos ni información sensible.
+- Contenedor construye y arranca con health check exitoso.
+- Se adjuntan evidencias reproducibles y se vinculan a la tarjeta Trello.
+- El incremento no convierte lecturas IoT en transacciones financieras confirmadas.
+
+# 5.3.3.8.1 Riesgos, decisiones y controles
+
+| Riesgo | Impacto | Control / mitigación |
+|---|---|---|
+| Duplicación por reintentos del dispositivo | Consumo inflado o eventos repetidos. | Restricción única source + readingId, idempotencia en ingestión y consumidor. |
+| Lecturas fuera de orden | Series temporales incorrectas. | Guardar occurredAt y receivedAt; ordenar por tiempo de ocurrencia sin descartar tardías. |
+| Dispositivo revocado aún enviando datos | Acceso no autorizado. | Verificar estado/propietario en cada ingestión; revocación efectiva e inmediata. |
+| Unidades incompatibles | Análisis erróneo. | Catálogo explícito de unidades por measurementType; rechazar conversiones desconocidas. |
+| Broker indisponible | Pérdida de eventos. | Persistencia previa y outbox/reintentos; DLQ si se define para el consumidor. |
+| Confundir telemetría con movimientos bancarios | Saldos incorrectos y riesgo funcional. | Tipo/origen/estado explícitos; no invocar Financial Records automáticamente. |
+| Discrepancia de plataforma cloud | No conformidad académica. | Confirmar con docente si Render/Neon satisface la restricción AWS/Azure/GCP. |
+
+# 5.3.3.8.2 Decisiones arquitectónicas que se conservaran
+
+| Decisión | Aplicación en Sprint 3 |
+|---|---|
+| ADR-10 — Ports and Adapters | Cada proveedor implementa un puerto común; el dominio no depende de SDK externos. |
+| ADR-11 — Contrato canónico | Todas las lecturas se transforman al mismo esquema versionado. |
+| ADR-12 — Idempotencia source + readingId | La misma lectura no puede persistirse/publicarse más de una vez. |
+| ADR-13 — Separación estimación/transacción | Una lectura de consumo permanece como telemetría; solo una fuente/acción confirmatoria puede originar una transacción. |
+| Store-and-Forward | Las lecturas persistidas sobreviven a desconexiones y fallos temporales de mensajería. |
+| Database per Service | Device Integration Service mantiene su propio esquema/base y no escribe directamente en bases ajenas. |
+
+**Conclusión:** la propuesta convierte la Iteration 3 del diseño ADD en un incremento implementable, verificable y alineado con la arquitectura FinanZen. La prioridad no es añadir tecnología por volumen, sino cerrar el flujo de telemetría con contratos claros, persistencia propia, idempotencia, trazabilidad, seguridad por propietario y separación estricta entre consumo estimado y movimiento financiero confirmado.
+
 ## Pendientes que requieren evidencia externa
 
 - Participación verificable de todos los integrantes en código y revisiones.
